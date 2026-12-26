@@ -1,17 +1,13 @@
-> **暂停开发 / Development paused**
->
-> 因家庭原因暂时无法继续开发，等稳定后继续。
->
-> Development is temporarily paused for family reasons. It will resume once things settle.
-
----
-
 # dsh-netguard
 
 [English](README.en.md) | 简体中文
 
+[安装](#安装) · [配置示例](cordis.patch.yml) · [请求检查](src/guard.js) · [测试](#测试) · [许可证](LICENSE)
+
 给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（dsh）用的**出网护栏**：
 让"拉一个外部 URL"这件事不再是一个 SSRF 入口。
+
+> 默认只提供 `netguard` 服务，`enableTool` 为 `false`。其他插件需要显式调用该服务。`npm test` 会分别检查请求规则和插件接入。
 
 一个服务（`netguard`）+ 一个工具（`fetch_url`，**默认关闭**）。
 别的插件直接调服务，不用自己再写一遍地址判定 —— 判定写错一次，就是一次内网暴露。
@@ -245,7 +241,3 @@ node test/plugin-selftest.mjs  # 插件接线：服务/工具/配置覆盖（65 
 MIT © 2026 JackZo400
 
 ---
-
-## English
-
-→ Full English README: [README.en.md](README.en.md)

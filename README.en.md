@@ -2,8 +2,12 @@
 
 [简体中文](README.md) | English
 
+[Install](#install) · [Configuration sample](cordis.patch.yml) · [Request checks](src/guard.js) · [Tests](#tests) · [License](LICENSE)
+
 An **egress guard** for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (dsh):
 it stops "fetch an external URL" from being an SSRF entry point.
+
+> The `netguard` service is available by default. The optional tool stays off with `enableTool: false`. Callers must use the service explicitly. Run `npm test` to check the rules and plugin integration.
 
 One service (`netguard`) + one tool (`fetch_url`, **off by default**).
 Other plugins call the service instead of writing the address check again themselves -- get that
