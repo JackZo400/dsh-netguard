@@ -62,15 +62,26 @@ export const DEFAULT_CONFIG = {
   lookup: null,
 }
 
-/** 合并用户配置。数组类字段直接覆盖，不做合并 —— 想放宽就写全。 */
+// 同时接受数字和非空数字字符串。定时器参数须落在 Node 支持的范围内。
+function integerOption(value, fallback, min, max = Number.MAX_SAFE_INTEGER) {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return fallback
+  const number = Number(value)
+  return Number.isSafeInteger(number) && number >= min && number <= max ? number : fallback
+}
+
 export function mergeConfig(partial) {
   const cfg = { ...DEFAULT_CONFIG, ...(partial || {}) }
-  cfg.timeoutMs = Number.isFinite(Number(cfg.timeoutMs)) && Number(cfg.timeoutMs) > 0 ? Number(cfg.timeoutMs) : DEFAULT_CONFIG.timeoutMs
-  cfg.maxBytes = Number.isFinite(Number(cfg.maxBytes)) && Number(cfg.maxBytes) >= 0 ? Number(cfg.maxBytes) : DEFAULT_CONFIG.maxBytes
-  cfg.maxRedirects = Number.isFinite(Number(cfg.maxRedirects)) && Number(cfg.maxRedirects) >= 0 ? Number(cfg.maxRedirects) : DEFAULT_CONFIG.maxRedirects
+  cfg.timeoutMs = integerOption(cfg.timeoutMs, DEFAULT_CONFIG.timeoutMs, 1, 2 ** 31 - 1)
+  cfg.maxBytes = integerOption(cfg.maxBytes, DEFAULT_CONFIG.maxBytes, 0)
+  cfg.maxRedirects = integerOption(cfg.maxRedirects, DEFAULT_CONFIG.maxRedirects, 0)
   cfg.onOverflow = cfg.onOverflow === 'truncate' ? 'truncate' : 'error'
-  cfg.allowedProtocols = Array.isArray(cfg.allowedProtocols) && cfg.allowedProtocols.length ? cfg.allowedProtocols.map((p) => String(p).toLowerCase()) : DEFAULT_CONFIG.allowedProtocols
-  cfg.blockedPorts = Array.isArray(cfg.blockedPorts) ? cfg.blockedPorts.map(Number).filter((n) => Number.isInteger(n)) : DEFAULT_CONFIG.blockedPorts
+  const protocols = Array.isArray(cfg.allowedProtocols) ? cfg.allowedProtocols : []
+  cfg.allowedProtocols = (protocols.length ? protocols : DEFAULT_CONFIG.allowedProtocols)
+    .map((protocol) => String(protocol).trim().toLowerCase())
+  const ports = Array.isArray(cfg.blockedPorts) ? cfg.blockedPorts : DEFAULT_CONFIG.blockedPorts
+  const parsed = ports.map((port) => integerOption(port, null, 1, 65535))
+  // 无效的端口配置不能意外清空默认限制。显式空数组仍受支持。
+  cfg.blockedPorts = parsed.includes(null) ? [...DEFAULT_CONFIG.blockedPorts] : [...new Set(parsed)]
   cfg.headers = cfg.headers && typeof cfg.headers === 'object' ? { ...cfg.headers } : {}
   return cfg
 }

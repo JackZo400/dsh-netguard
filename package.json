@@ -41,7 +41,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node test/selftest.mjs && node test/plugin-selftest.mjs"
+    "test": "node test/selftest.mjs && node test/plugin-selftest.mjs && node --test test/regression.test.mjs"
   },
   "engines": {
     "node": ">=18.17"
